@@ -1,0 +1,19 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install nmap for the RedRainbow connector
+RUN apt-get update && apt-get install -y nmap && rm -rf /var/lib/apt/lists/*
+
+# Copy the SDK first to cache its installation
+COPY sentinelx-sdk-python /app/sentinelx-sdk-python
+RUN pip install -e /app/sentinelx-sdk-python
+
+# Copy all connectors
+COPY connectors /app/connectors
+
+# Install specific connector requirements (e.g., python-nmap for redrainbow)
+RUN pip install python-nmap
+
+# We will override the CMD in docker-compose.yml based on the connector
+CMD ["python", "--version"]

@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./sentinelx-backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./sentinelx-backend:/app
+    networks:
+      - sentinelx_net
+
+  monitorix_node:
+    build:
+      context: .
+      dockerfile: Dockerfile.connector
+    command: python /app/connectors/monitorix_connector/monitorix_connector.py
+    environment:
+      - SENTINELX_URL=http://backend:8000
+      - SENTINELX_PROJECT_ID=monitorix_node
+    volumes:
+      - ./connectors:/app/connectors
+      - ./sentinelx-sdk-python:/app/sentinelx-sdk-python
+    depends_on:
+      - backend
+    networks:
+      - sentinelx_net
+
+  mi_ai_node:
+    build:
+      context: .
+      dockerfile: Dockerfile.connector
+    command: python /app/connectors/mi_ai_connector/mi_ai_connector.py
+    environment:
+      - SENTINELX_URL=http://backend:8000
+      - SENTINELX_PROJECT_ID=mi_ai_node
+    volumes:
+      - ./connectors:/app/connectors
+      - ./sentinelx-sdk-python:/app/sentinelx-sdk-python
+    depends_on:
+      - backend
+    networks:
+      - sentinelx_net
+
+  redrainbow_node:
+    build:
+      context: .
+      dockerfile: Dockerfile.connector
+    command: python /app/connectors/redrainbow_connector/redrainbow_connector.py
+    environment:
+      - SENTINELX_URL=http://backend:8000
+      - SENTINELX_PROJECT_ID=redrainbow_node
+    volumes:
+      - ./connectors:/app/connectors
+      - ./sentinelx-sdk-python:/app/sentinelx-sdk-python
+    depends_on:
+      - backend
+    networks:
+      - sentinelx_net
+
+  unicloudops_node:
+    build:
+      context: .
+      dockerfile: Dockerfile.connector
+    command: python /app/connectors/unicloudops_connector/unicloudops_connector.py
+    environment:
+      - SENTINELX_URL=http://backend:8000
+      - SENTINELX_PROJECT_ID=unicloudops_node
+    volumes:
+      - ./connectors:/app/connectors
+      - ./sentinelx-sdk-python:/app/sentinelx-sdk-python
+    depends_on:
+      - backend
+    networks:
+      - sentinelx_net
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - sentinelx_net
+    volumes:
+      - ./dashboard:/app
+      - /app/node_modules
+      - ./sentinelx-js-sdk:/sentinelx-js-sdk
+networks:
+  sentinelx_net:
+    driver: bridge

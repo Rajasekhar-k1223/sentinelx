@@ -1,0 +1,10 @@
+# Dummy Authentication Log
+# SentinelX Monitorix File Watcher Test
+# 
+# Instructions:
+# Open this file while the Monitorix connector is running.
+# Add a new line containing the word "SQL_INJECTION" or "BRUTE_FORCE" and save.
+# Watch the Monitorix terminal instantly parse and report it to the backend.
+
+2026-05-29 10:00:00 INFO User admin logged in successfully.
+2026-05-29 10:05:00 WARNING Failed login attempt for user root from 10.0.0.5
